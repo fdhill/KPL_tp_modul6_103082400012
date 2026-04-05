@@ -11,14 +11,34 @@ namespace tpmodul6_103082400012
 
         public SayaTubeVideo(string tittle)
         {
+            if (tittle == null || tittle.Length > 100)
+            {
+                throw new ArgumentException("Judul video tidak boleh null dan lebih dari 100 karakter");
+            }
+
             Random random = new Random();
+
             this.id = random.Next(10000, 99999);
             this.tittle = tittle;
             this.playCount = 0;
         }
         public void IncreasePlayCount(int playCount)
         {
-            this.playCount++;
+            if (playCount > 10000000)
+            {
+                throw new ArgumentOutOfRangeException("Penambahan play count maksimal 10.000.000");
+            }
+            try
+            {
+                checked
+                {
+                    this.playCount++;
+                }
+            }
+            catch (OverflowException)
+            {
+                Console.WriteLine("Error");
+            }
         }
         public void PrintVideoDetails()
         {
@@ -32,11 +52,21 @@ namespace tpmodul6_103082400012
     {
         public static void Main(string[] args)
         {
-            SayaTubeVideo stv = new SayaTubeVideo("Tutorial Design By Contract - Muh Fadhil Ahnaf");
-            stv.IncreasePlayCount(10000000);
-
-            stv.PrintVideoDetails();
-
+            SayaTubeVideo rcti = new SayaTubeVideo("Tutorial Design By Contract - Muh Fadhil Ahnaf");
+            try
+            {
+                rcti.IncreasePlayCount(10000001);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Prekondisi Gagal : " + e.Message);
+            }
+            Console.WriteLine("Memulai simulasi overflow ");
+            for (int i = 0; i < 365; i++)
+            {
+                rcti.IncreasePlayCount(10000000);
+            }
+            rcti.PrintVideoDetails();
         }
     }
 }
